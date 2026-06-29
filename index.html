@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Festival Fun! Vocabulary Game</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Comic Sans MS', 'Segoe UI', sans-serif; }
+    body {
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #a1c4fd 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 12px;
+    }
+    .container {
+        background: rgba(255,255,255,0.95);
+        border-radius: 24px;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+        padding: 20px;
+        max-width: 640px;
+        width: 100%;
+        text-align: center;
+    }
+    h1 {
+        color: #e63946;
+        font-size: 1.8rem;
+        margin-bottom: 4px;
+        text-shadow: 2px 2px 0 #ffd166;
+    }
+    .subtitle { color: #555; font-size: 0.95rem; margin-bottom: 14px; }
+
+    .scorebar {
+        display: flex;
+        justify-content: space-around;
+        background: #ffd166;
+        border-radius: 16px;
+        padding: 10px;
+        margin-bottom: 16px;
+        font-weight: bold;
+        color: #333;
+        font-size: 0.95rem;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .scorebar span { display: inline-block; }
+
+    .question-card {
+        background: linear-gradient(135deg, #84fab0, #8fd3f4);
+        border-radius: 20px;
+        padding: 22px 14px;
+        margin-bottom: 18px;
+        box-shadow: inset 0 0 20px rgba(255,255,255,0.4);
+    }
+    .emoji {
+        font-size: 4.5rem;
+        line-height: 1;
+        animation: pop 0.5s ease;
+    }
+    @keyframes pop {
+        0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+        70% { transform: scale(1.15) rotate(5deg); }
+        100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .prompt { margin-top: 10px; font-size: 1.05rem; color: #1d3557; font-weight: bold; }
+
+    .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    .opt-btn {
+        background: #fff;
+        border: 3px solid #457b9d;
+        border-radius: 14px;
+        padding: 14px 8px;
+        font-size: 1rem;
+        font-weight: bold;
+        color: #1d3557;
+        cursor: pointer;
+        transition: transform 0.15s, background 0.2s;
+        box-shadow: 0 4px 0 #457b9d;
+    }
+    .opt-btn:hover:not(:disabled) { transform: translateY(-3px); background: #f1faee; }
+    .opt-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #457b9d; }
+    .opt-btn:disabled { cursor: default; opacity: 0.95; }
+    .opt-btn.correct { background: #06d6a0; color: #fff; border-color: #06b88a; box-shadow: 0 4px 0 #06b88a; animation: shake-good 0.4s; }
+    .opt-btn.wrong { background: #ef476f; color: #fff; border-color: #d63b5f; box-shadow: 0 4px 0 #d63b5f; animation: shake-bad 0.4s; }
+    @keyframes shake-good { 0%,100%{transform:scale(1);} 50%{transform:scale(1.08);} }
+    @keyframes shake-bad { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+
+    .feedback {
+        margin-top: 14px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        min-height: 30px;
+    }
+    .next-btn {
+        margin-top: 12px;
+        background: #ff6b6b;
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 12px 28px;
+        font-size: 1.05rem;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #e05555;
+        transition: transform 0.15s;
+        display: none;
+    }
+    .next-btn:hover { transform: translateY(-2px); }
+    .next-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e05555; }
+
+    .end-screen { display: none; }
+    .end-screen h2 { color: #e63946; font-size: 1.6rem; margin-bottom: 10px; }
+    .star-row { font-size: 2.5rem; margin: 12px 0; }
+    .play-again {
+        background: #06d6a0; color:#fff; border:none; border-radius:14px;
+        padding: 14px 30px; font-size: 1.1rem; font-weight:bold; cursor:pointer;
+        box-shadow: 0 4px 0 #06b88a; margin-top: 10px;
+    }
+    .play-again:active { transform: translateY(2px); box-shadow: 0 1px 0 #06b88a; }
+
+    @media (max-width: 400px) {
+        .emoji { font-size: 3.5rem; }
+        h1 { font-size: 1.4rem; }
+        .opt-btn { font-size: 0.85rem; padding: 12px 4px; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🎉 Festival Fun! 🎉</h1>
+    <p class="subtitle">Look at the picture and choose the correct festival!</p>
+
+    <div class="scorebar">
+        <span>⭐ Score: <span id="score">0</span></span>
+        <span>❓ Question: <span id="qnum">1</span>/<span id="total">8</span></span>
+        <span>🔥 Streak: <span id="streak">0</span></span>
+    </div>
+
+    <div id="game">
+        <div class="question-card">
+            <div class="emoji" id="emoji">🎴</div>
+            <div class="prompt">Which festival is this?</div>
+        </div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="next-btn" id="nextBtn">Next ➡️</button>
+    </div>
+
+    <div class="end-screen" id="endScreen">
+        <h2>🏆 Well Done! 🏆</h2>
+        <div class="star-row" id="stars"></div>
+        <p id="finalMsg" style="font-size:1.1rem; color:#333; font-weight:bold;"></p>
+        <button class="play-again" id="playAgain">Play Again 🔁</button>
+    </div>
+</div>
+
+<script>
+    const festivals = [
+        { name: "Chinese New Year", emojis: ["🧧","🐉","🏮"], hint: "Red packets, dragons and lanterns!" },
+        { name: "Easter", emojis: ["🐰","🥚","🐣"], hint: "Bunnies and colourful eggs!" },
+        { name: "Christmas", emojis: ["🎄","🎅","🎁"], hint: "Santa, trees and presents!" },
+        { name: "Halloween", emojis: ["🎃","👻","🦇"], hint: "Pumpkins and spooky ghosts!" },
+        { name: "the Mid-Autumn Festival", emojis: ["🥮","🌕","🏮"], hint: "Mooncakes and a bright full moon!" },
+        { name: "Ching Ming Festival", emojis: ["🕯️","🌸","🍃"], hint: "Remembering family at the tombs." }
+    ];
+
+    const TOTAL = 8;
+    let questions = [];
+    let current = 0;
+    let score = 0;
+    let streak = 0;
+
+    const emojiEl = document.getElementById('emoji');
+    const optionsEl = document.getElementById('options');
+    const feedbackEl = document.getElementById('feedback');
+    const nextBtn = document.getElementById('nextBtn');
+    const scoreEl = document.getElementById('score');
+    const qnumEl = document.getElementById('qnum');
+    const streakEl = document.getElementById('streak');
+    const totalEl = document.getElementById('total');
+    const gameEl = document.getElementById('game');
+    const endScreen = document.getElementById('endScreen');
+
+    totalEl.textContent = TOTAL;
+
+    function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    // simple beep sounds via Web Audio
+    let audioCtx;
+    function beep(freq, dur, type='sine') {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = type; o.frequency.value = freq;
+            o.connect(g); g.connect(audioCtx.destination);
+            g.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+        } catch(e) {}
+    }
+    function happySound() { beep(523,0.12); setTimeout(()=>beep(659,0.12),120); setTimeout(()=>beep(784,0.18),240); }
+    function sadSound() { beep(300,0.2,'sawtooth'); setTimeout(()=>beep(200,0.25,'sawtooth'),150); }
+
+    function buildQuestions() {
+        // ensure variety: cycle through festivals
+        let pool = [];
+        while (pool.length < TOTAL) {
+            pool = pool.concat(shuffle(festivals));
+        }
+        questions = pool.slice(0, TOTAL).map(f => {
+            // pick options: correct + 3 distractors
+            const others = shuffle(festivals.filter(x => x.name !== f.name)).slice(0,3);
+            const opts = shuffle([f, ...others]).map(x => x.name);
+            const emoji = f.emojis[Math.floor(Math.random()*f.emojis.length)];
+            return { answer: f.name, options: opts, emoji, hint: f.hint };
+        });
+    }
+
+    function loadQuestion() {
+        const q = questions[current];
+        emojiEl.textContent = q.emoji;
+        // restart animation
+        emojiEl.style.animation = 'none';
+        void emojiEl.offsetWidth;
+        emojiEl.style.animation = 'pop 0.5s ease';
+
+        feedbackEl.textContent = '';
+        nextBtn.style.display = 'none';
+        qnumEl.textContent = current + 1;
+
+        optionsEl.innerHTML = '';
+        q.options.forEach(name => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.textContent = name;
+            btn.onclick = () => choose(btn, name, q);
+            optionsEl.appendChild(btn);
+        });
+    }
+
+    function choose(btn, name, q) {
+        const allBtns = optionsEl.querySelectorAll('.opt-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if (name === q.answer) {
+            btn.classList.add('correct');
+            score += 10;
+            streak += 1;
+            if (streak >= 3) score += 5; // bonus
+            feedbackEl.textContent = "✅ Correct! " + q.hint;
+            feedbackEl.style.color = '#06d6a0';
+            happySound();
+        } else {
+            btn.classList.add('wrong');
+            streak = 0;
+            feedbackEl.textContent = "❌ Oops! It is " + q.answer + ".";
+            feedbackEl.style.color = '#ef476f';
+            sadSound();
+            // highlight correct answer
+            allBtns.forEach(b => { if (b.textContent === q.answer) b.classList.add('correct'); });
+        }
+        scoreEl.textContent = score;
+        streakEl.textContent = streak;
+        nextBtn.style.display = 'inline-block';
+        nextBtn.textContent = (current === TOTAL - 1) ? 'See Results 🏁' : 'Next ➡️';
+    }
+
+    nextBtn.onclick = () => {
+        current++;
+        if (current >= TOTAL) {
+            showEnd();
+        } else {
+            loadQuestion();
+        }
+    };
+
+    function showEnd() {
+        gameEl.style.display = 'none';
+        endScreen.style.display = 'block';
+        const maxScore = TOTAL * 10;
+        const pct = score / maxScore;
+        let starCount = pct >= 0.9 ? 5 : pct >= 0.7 ? 4 : pct >= 0.5 ? 3 : pct >= 0.3 ? 2 : 1;
+        document.getElementById('stars').textContent = '⭐'.repeat(starCount) + '☆'.repeat(5 - starCount);
+        let msg;
+        if (pct >= 0.9) msg = "Amazing! You are a Festival Master! 🎊";
+        else if (pct >= 0.7) msg = "Great job! You know your festivals well! 😄";
+        else if (pct >= 0.5) msg = "Good effort! Keep practising! 👍";
+        else msg = "Nice try! Play again to learn more! 💪";
+        document.getElementById('finalMsg').textContent = `You scored ${score} points! ` + msg;
+        happySound();
+    }
+
+    document.getElementById('playAgain').onclick = startGame;
+
+    function startGame() {
+        current = 0; score = 0; streak = 0;
+        scoreEl.textContent = 0; streakEl.textContent = 0;
+        gameEl.style.display = 'block';
+        endScreen.style.display = 'none';
+        buildQuestions();
+        loadQuestion();
+    }
+
+    startGame();
+</script>
+</body>
+</html>
